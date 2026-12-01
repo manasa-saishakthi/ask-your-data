@@ -1,0 +1,58 @@
+# Business knowledge for the assistant.
+#
+# The assistant can read table and column names by itself, but it can't know
+# your business rules: what "revenue" means, which orders to exclude, what a
+# column's codes stand for. Write those here in plain English. The better this
+# file, the better the answers.
+#
+# This file describes the sample database. For your own data, copy it and
+# describe your tables instead.
+
+business_context: >
+  Sales data for a fictional food and beverage distributor that sells to
+  retail stores, wholesalers and online customers in four regions.
+  Amounts are in US dollars.
+
+# Only these tables are shown to the assistant. Leave the list empty to show all.
+tables:
+  dim_customer:
+    description: One row per customer.
+    columns:
+      customer_id: Unique customer key.
+      segment: "Customer type: Retail, Wholesale or Online."
+      region: "Sales region: North, South, East or West."
+      country: ISO country code.
+      signup_date: Date the customer account was opened (YYYY-MM-DD).
+  dim_product:
+    description: One row per product.
+    columns:
+      unit_cost: What one unit costs us, in USD.
+      list_price: Standard selling price per unit, in USD, before discounts.
+  fact_sales:
+    description: One row per order line. An order (order_id) can have several lines.
+    columns:
+      order_date: Date the order was placed (YYYY-MM-DD text).
+      quantity: Units sold on this line.
+      unit_price: Price per unit before discount.
+      discount_pct: Discount as a fraction, e.g. 0.1 = 10%.
+      net_amount: Line revenue after discount, in USD (quantity * unit_price * (1 - discount_pct)).
+      status: "Pending, Shipped, Delivered or Cancelled."
+
+# Business definitions the assistant must follow.
+definitions:
+  - "Revenue / sales / turnover = SUM(fact_sales.net_amount), excluding rows where status = 'Cancelled'."
+  - "Cost = SUM(fact_sales.quantity * dim_product.unit_cost), excluding cancelled rows."
+  - "Gross profit = revenue - cost. Gross margin % = gross profit / revenue * 100."
+  - "Number of orders = COUNT(DISTINCT order_id), not the number of rows."
+  - "Average order value = revenue / number of orders."
+  - "Active customer = a customer with at least one non-cancelled order in the period."
+  - "Months and quarters are calendar months and quarters. 'Last month' means the previous full calendar month."
+
+# Shown as clickable examples in the app.
+example_questions:
+  - What was our total revenue last month?
+  - Show revenue by region for the last 6 months
+  - Which 5 products had the highest gross margin this year?
+  - How has the monthly number of orders changed over the past year?
+  - Which customers spent the most last quarter, and what segment are they in?
+  - What percentage of orders were cancelled, by segment?

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ask-your-data"
+version = "0.1.0"
+description = "Ask questions about your data in plain English: safe SQL generation with Claude, for SQLite and Microsoft Fabric."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.14",
+    "pandas>=2.0",
+    "pyyaml>=6",
+    "streamlit>=1.40",
+]
+
+[project.optional-dependencies]
+fabric = ["pyodbc>=5", "azure-identity>=1.15"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+ask-data = "ask_your_data.cli:main"
+
+[tool.setuptools]
+packages = ["ask_your_data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
